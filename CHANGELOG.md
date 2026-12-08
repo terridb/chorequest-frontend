@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.2](https://github.com/terridb/chorequest-frontend/compare/v0.8.1...v0.8.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump the production group across 1 directory with 4 updates ([09a6bb5](https://github.com/terridb/chorequest-frontend/commit/09a6bb5c1d75f6bb3b84cef6712e7c02af282c95))
+* **deps:** bump the production group across 1 directory with 4 updates ([85bdc72](https://github.com/terridb/chorequest-frontend/commit/85bdc72621361f02deddb3d3a2a9578d3e3f2b8e))
+* updated minimatch and typescript-eslint to pass the npm audit ([436efcd](https://github.com/terridb/chorequest-frontend/commit/436efcdf47841e126b7e2bc8bbddbf6c075f4e5b))
+* updated minimatch and typescript-eslint to pass the npm audit ([4c17780](https://github.com/terridb/chorequest-frontend/commit/4c17780de999da46829047eaaa56238a9b3aea54))
+
 ## [0.8.1](https://github.com/terridb/chorequest-frontend/compare/v0.8.0...v0.8.1) (2026-11-26)
 
 
