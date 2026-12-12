@@ -1,13 +1,15 @@
-import './AddGoalForm.css'
-import type {GoalRequest} from "../../../types/goal.ts";
+import './GoalForm.css'
+import type {Goal, GoalRequest} from "../../../types/goal.ts";
 import Form from "../../ui/form/Form.tsx";
 import {Controller, useForm, useWatch} from "react-hook-form";
 import LabeledGroup from "../../ui/labeled-group/LabeledGroup.tsx";
 import type {Household} from "../../../types/household.ts";
 import {useCreateGoal} from "../../../hooks/goals/useCreateGoal.ts";
+import {useUpdateGoal} from "../../../hooks/goals/useUpdateGoal.ts";
 import OptionPicker from "../../ui/option-picker/OptionPicker.tsx";
 import Meter from "../../ui/meter/Meter.tsx";
 import {useState} from "react";
+import {getErrorMessage} from "../../../utils/error.ts";
 
 const POINT_PRESETS = [
     {points: 250, label: 'Warm-up'},
@@ -27,10 +29,22 @@ function getPointsHint(points: number): string {
     return `Around ${Math.ceil(points / 15)} quests`;
 }
 
-function AddGoalForm({household, onCreated}: { household: Household, onCreated: () => void }) {
-    const {register, control, handleSubmit, formState: {errors, isValid}} = useForm<GoalRequest>({
+function isPresetPoints(points: number): boolean {
+    return POINT_PRESETS.some(preset => preset.points === points);
+}
+
+function toGoalRequest(goal: Goal): GoalRequest {
+    return {
+        title: goal.title,
+        description: goal.description ?? '',
+        goalPoints: goal.goalPoints,
+    };
+}
+
+function GoalForm({household, goal, onSaved}: { household: Household, goal?: Goal, onSaved: () => void }) {
+    const {register, control, handleSubmit, formState: {errors, isValid, isDirty}} = useForm<GoalRequest>({
         mode: 'onTouched',
-        defaultValues: {
+        defaultValues: goal ? toGoalRequest(goal) : {
             title: '',
             description: '',
             goalPoints: POINT_PRESETS[0].points
@@ -38,22 +52,32 @@ function AddGoalForm({household, onCreated}: { household: Household, onCreated: 
     });
 
     const goalPoints = useWatch({control, name: 'goalPoints'});
-    const [customPoints, setCustomPoints] = useState('');
+    const [customPoints, setCustomPoints] = useState(
+        goal && !isPresetPoints(goal.goalPoints) ? String(goal.goalPoints) : ''
+    );
 
     const createGoal = useCreateGoal(household.id);
+    const updateGoal = useUpdateGoal(household.id);
+    const saveGoal = goal ? updateGoal : createGoal;
 
     const onSubmit = (data: GoalRequest) => {
-        createGoal.mutate(data, {
-            onSuccess: () => onCreated(),
-        });
+        if (goal) {
+            updateGoal.mutate({goalId: goal.id, ...data}, {onSuccess: () => onSaved()});
+        } else {
+            createGoal.mutate(data, {onSuccess: () => onSaved()});
+        }
     }
 
     return (
         <Form
             onSubmit={handleSubmit(onSubmit)}
-            submitLabel={<>Set goal <span className='button-points'>- {goalPoints} pts</span> </>}
-            submitDisabled={!isValid}
-            error={createGoal.isError ? 'Something went wrong posting your goal. Please try again' : undefined}
+            submitLabel={goal
+                ? 'Save changes'
+                : <>Set goal <span className='button-points'>- {goalPoints} pts</span> </>}
+            submitDisabled={!isValid || (goal && !isDirty) || saveGoal.isPending}
+            error={saveGoal.isError
+                ? getErrorMessage(saveGoal.error, `Something went wrong ${goal ? 'saving' : 'posting'} your goal. Please try again.`)
+                : undefined}
         >
             <label className='form-label'>
                 Title
@@ -85,7 +109,13 @@ function AddGoalForm({household, onCreated}: { household: Household, onCreated: 
                 <Controller
                     name='goalPoints'
                     control={control}
-                    rules={{validate: value => Number.isInteger(value) && value > 0 || 'Enter a whole number above 0'}}
+                    rules={{
+                        validate: value => {
+                            if (!Number.isInteger(value) || value <= 0) return 'Enter a whole number above 0';
+                            if (goal && value <= goal.currentPoints) return `Enter more than the ${goal.currentPoints} points already earned`;
+                            return true;
+                        }
+                    }}
                     render={({field}) => (
                         <>
                             <OptionPicker
@@ -118,4 +148,4 @@ function AddGoalForm({household, onCreated}: { household: Household, onCreated: 
     );
 }
 
-export default AddGoalForm;
+export default GoalForm;
