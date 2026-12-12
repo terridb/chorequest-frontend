@@ -13,7 +13,7 @@ import {PlusIcon} from "../../components/ui/icons/NavIcons.tsx";
 import {useState} from "react";
 import BottomSheet from "../../components/ui/bottom-sheet/BottomSheet.tsx";
 import QuestForm from "../../components/quests/quest-form/QuestForm.tsx";
-import AddGoalForm from "../../components/goals/add-goal-form/AddGoalForm.tsx";
+import GoalForm from "../../components/goals/goal-form/GoalForm.tsx";
 import {useGetAssignments} from "../../hooks/tasks/useGetAssignments.ts";
 import {useGetHousehold} from "../../hooks/households/useGetHousehold.ts";
 import {useCurrentHouseholdId} from "../../hooks/households/useCurrentHouseholdId.ts";
@@ -25,6 +25,7 @@ function Quests() {
 
     const [isAddQuestOpen, setIsAddQuestOpen] = useState(false);
     const [isAddGoalOpen, setIsAddGoalOpen] = useState(false);
+    const [isEditGoalOpen, setIsEditGoalOpen] = useState(false);
     const [selectedAssignment, setSelectedAssignment] = useState<TaskAssignment | null>(null);
     const [isReassignOpen, setIsReassignOpen] = useState(false);
 
@@ -71,7 +72,9 @@ function Quests() {
     const hasAssignments = lateAssignments.length > 0 || todayAssignments.length > 0
         || otherAssignments.length > 0 || anytimeAssignments.length > 0;
     const members = household?.members ?? [];
-    const currentMemberId = members.find(member => member.user.id === me?.id)?.id;
+    const currentMember = members.find(member => member.user.id === me?.id);
+    const currentMemberId = currentMember?.id;
+    const isAdmin = currentMember?.role === 'ADMIN';
     const selectedMemberId = members.find(member => member.user.id === selectedAssignment?.user.id)?.id;
 
     const calculatePointsToGo = (goal: Goal): number => {
@@ -98,7 +101,12 @@ function Quests() {
 
     return (
         <>
-            <Header title="Quest Board">
+            <Header
+                title="Quest Board"
+                aside={isAdmin && goal &&
+                    <Button variant='dark' size='small' onClick={() => setIsEditGoalOpen(true)}>Edit goal</Button>
+                }
+            >
                 {isGoalError ? (
                     <p>Something went wrong loading your goal.</p>
                 ) : goal ? (
@@ -106,11 +114,13 @@ function Quests() {
                         <Scorebar title='House score' goal={goal}/>
                         <p>{calculatePointsToGo(goal)} points to go for {goal.title}</p>
                     </>
-                ) : (
+                ) : isAdmin ? (
                     <Button onClick={() => setIsAddGoalOpen(true)} variant="secondary" className="set-goal-button">
                         <PlusIcon className="button-icon"/>
                         Set a new goal
                     </Button>
+                ) : (
+                    <p>No house goal yet. Ask an admin to set one.</p>
                 )}
 
             </Header>
@@ -165,7 +175,15 @@ function Quests() {
                 onClose={() => setIsAddGoalOpen(false)}
                 title='New Goal'
             >
-                {household && <AddGoalForm household={household} onCreated={() => setIsAddGoalOpen(false)}/>}
+                {household && <GoalForm household={household} onSaved={() => setIsAddGoalOpen(false)}/>}
+            </BottomSheet>
+            <BottomSheet
+                open={isEditGoalOpen}
+                onClose={() => setIsEditGoalOpen(false)}
+                title='Edit goal'
+            >
+                {household && goal &&
+                    <GoalForm household={household} goal={goal} onSaved={() => setIsEditGoalOpen(false)}/>}
             </BottomSheet>
             <BottomSheet
                 open={isAddQuestOpen}
