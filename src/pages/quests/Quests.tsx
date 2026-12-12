@@ -216,9 +216,11 @@ function Quests() {
                     </Button>
                 </div>
             </BottomSheet>
-            <Button className="add-button" onClick={() => setIsAddQuestOpen(true)}>
-                <PlusIcon className="add-button-icon"/>
-            </Button>
+            {isAdmin &&
+                <Button className="add-button" onClick={() => setIsAddQuestOpen(true)}>
+                    <PlusIcon className="add-button-icon"/>
+                </Button>
+            }
         </>
     );
 }
