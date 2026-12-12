@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.0](https://github.com/terridb/chorequest-frontend/compare/v0.8.2...v0.9.0) (2026-12-12)
+
+
+### Features
+
+* added goal editing for admins and only admins can set a new goal ([11c5539](https://github.com/terridb/chorequest-frontend/commit/11c553983391cf72b0e190c1400c8cc4ccee4949))
+* added goal editing for admins and only admins can set a new goal ([7e6f489](https://github.com/terridb/chorequest-frontend/commit/7e6f4897094c344064096de5d305805ae67191ea))
+* only admins can add, edit and delete quests ([33cb2e5](https://github.com/terridb/chorequest-frontend/commit/33cb2e5da6095ce745f1f7a21ce9a48ca6aa46f9))
+* only admins can add, edit and delete quests ([37b1805](https://github.com/terridb/chorequest-frontend/commit/37b18053211a22fda6a71dd9d3bdff9738ccc4cb))
+
+
+### Bug Fixes
+
+* show a message with a retry button when the account can't be loaded after login instead of returning to the welcome page ([3ff271d](https://github.com/terridb/chorequest-frontend/commit/3ff271d837ef69af7c8d2a3ec51db5dac848d3a9))
+* show a message with a retry button when the account can't be loaded after login instead of returning to the welcome page ([addd11c](https://github.com/terridb/chorequest-frontend/commit/addd11c3a413839ab6187a150615fb6c4670da08))
+
 ## [0.8.2](https://github.com/terridb/chorequest-frontend/compare/v0.8.1...v0.8.2) (2026-12-08)
 
 
