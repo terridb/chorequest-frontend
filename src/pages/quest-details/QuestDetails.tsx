@@ -29,6 +29,7 @@ import {getErrorMessage} from "../../utils/error.ts";
 import ConfirmSheet from "../../components/ui/confirm-sheet/ConfirmSheet.tsx";
 import TaskHistory from "../../components/quests/task-history/TaskHistory.tsx";
 import {useSkipAssignment} from "../../hooks/tasks/useSkipAssignment.ts";
+import useCurrentUser from "../../auth/useCurrentUser.ts";
 
 const STRATEGY_HINTS: Record<AssignmentStrategy, string> = {
     SOLO: 'Single responsible person',
@@ -49,6 +50,7 @@ function QuestDetails() {
     const [isEditQuestOpen, setEditQuestOpen] = useState(false);
     const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
 
+    const {data: me} = useCurrentUser();
     const {data: task, isLoading: isTaskLoading, isError: isTaskError} = useGetTask(taskId);
     const {
         data: assignments,
@@ -93,6 +95,7 @@ function QuestDetails() {
     const isLate = assignment.dueDate !== null && isDueDatePast(assignment.dueDate);
     const members = determineMembers(task, household);
     const assignedMemberId = household.members.find(member => member.user.id === assignment.user.id)?.id;
+    const isAdmin = household.members.find(member => member.user.id === me?.id)?.role === 'ADMIN';
     // A solo quest always belongs to its responsible member, even while an assignment from before an edit is still open
     const highlightedMemberId = task.strategy === 'SOLO' ? task.responsibleMemberId : assignedMemberId;
 
@@ -132,7 +135,9 @@ function QuestDetails() {
                 toolbar={
                     <>
                         <Link to='/quests' className='header-back'>{'<'} Back</Link>
-                        <Button variant='dark' size='small' onClick={() => setEditQuestOpen(true)}>Edit</Button>
+                        {isAdmin &&
+                            <Button variant='dark' size='small' onClick={() => setEditQuestOpen(true)}>Edit</Button>
+                        }
                     </>
                 }
                 aside={

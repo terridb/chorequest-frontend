@@ -71,7 +71,9 @@ function Quests() {
     const hasAssignments = lateAssignments.length > 0 || todayAssignments.length > 0
         || otherAssignments.length > 0 || anytimeAssignments.length > 0;
     const members = household?.members ?? [];
-    const currentMemberId = members.find(member => member.user.id === me?.id)?.id;
+    const currentMember = members.find(member => member.user.id === me?.id);
+    const currentMemberId = currentMember?.id;
+    const isAdmin = currentMember?.role === 'ADMIN';
     const selectedMemberId = members.find(member => member.user.id === selectedAssignment?.user.id)?.id;
 
     const calculatePointsToGo = (goal: Goal): number => {
@@ -198,9 +200,11 @@ function Quests() {
                     </Button>
                 </div>
             </BottomSheet>
-            <Button className="add-button" onClick={() => setIsAddQuestOpen(true)}>
-                <PlusIcon className="add-button-icon"/>
-            </Button>
+            {isAdmin &&
+                <Button className="add-button" onClick={() => setIsAddQuestOpen(true)}>
+                    <PlusIcon className="add-button-icon"/>
+                </Button>
+            }
         </>
     );
 }
