@@ -5,7 +5,6 @@ export interface Household {
     id: string;
     name: string;
     type: HouseholdType;
-    photoUrl: string;
     city: string;
     zipcode: string;
     timeZone: string;
@@ -22,7 +21,6 @@ export interface HouseholdMember {
 export interface HouseholdInput {
     name: string;
     type: HouseholdType;
-    photo?: File;
     city?: string;
     zipcode?: string;
     timeZone?: string;

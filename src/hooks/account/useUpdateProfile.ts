@@ -6,7 +6,7 @@ export function useUpdateProfile(userId: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (input: Omit<UserInput, 'avatar'>) =>
+        mutationFn: (input: UserInput) =>
             apiClient.patch<User>(`/api/users/${userId}`, input).then(res => res.data),
         onSuccess: (user) => {
             queryClient.setQueryData(["me"], user);

@@ -12,7 +12,7 @@ import {apiClient} from "../../api/client.ts";
 import type {HouseholdMember} from "../../types/household.ts";
 import {useForm} from "react-hook-form";
 import {useNavigate} from "react-router";
-import NewHouseholdForm from "../../components/households/new-household-form/NewHouseholdForm.tsx";
+import HouseholdForm from "../../components/households/household-form/HouseholdForm.tsx";
 import {useAuth0} from "@auth0/auth0-react";
 
 function JoinHousehold() {
@@ -94,7 +94,7 @@ function JoinHousehold() {
                 onClose={() => setIsNewHouseholdOpen(false)}
                 title='New household'
             >
-                <NewHouseholdForm onCreated={() => navigate('/quests', {replace: true})}/>
+                <HouseholdForm onSaved={() => navigate('/quests', {replace: true})}/>
             </BottomSheet>
             <BottomSheet
                 open={isInviteCodeOpen}

@@ -26,6 +26,7 @@ import {usePromoteMember} from "../../hooks/households/usePromoteMember.ts";
 import AddAdminSheet from "../../components/households/add-admin-sheet/AddAdminSheet.tsx";
 import BottomSheet from "../../components/ui/bottom-sheet/BottomSheet.tsx";
 import EditProfileForm from "../../components/account/edit-profile-form/EditProfileForm.tsx";
+import HouseholdForm from "../../components/households/household-form/HouseholdForm.tsx";
 
 type ConfirmAction = 'invite' | 'leave' | 'account' | 'admin';
 
@@ -67,6 +68,7 @@ function Settings() {
 
     const [isCodeCopied, setIsCodeCopied] = useState(false);
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+    const [isEditHouseholdOpen, setIsEditHouseholdOpen] = useState(false);
 
     if (!me) return <p>Your profile could not be loaded. Try again.</p>
     if (!householdId) return <Navigate to='/join-household' replace/>;
@@ -162,7 +164,18 @@ function Settings() {
                             ) : (
                                 <>
                                     <div className='panel'>
-                                        <SettingRow size='large' title={household.name} subtitle={householdDetails}/>
+                                        <SettingRow size='large' title={household.name} subtitle={householdDetails}>
+                                            {isAdmin &&
+                                                <Button
+                                                    variant='secondary'
+                                                    type='button'
+                                                    size='small'
+                                                    onClick={() => setIsEditHouseholdOpen(true)}
+                                                >
+                                                    Edit
+                                                </Button>
+                                            }
+                                        </SettingRow>
                                     </div>
                                     <div className='panel'>
                                         {orderedMembers.map((member) => (
@@ -254,7 +267,7 @@ function Settings() {
                                     size='large'
                                     onClick={() => setConfirmAction('leave')}
                                 >
-                                    Leave house
+                                    Leave household
                                 </Button>
                             </div>
                         }
@@ -342,6 +355,14 @@ function Settings() {
                     avatarSeed={member?.id ?? me.id}
                     onSaved={() => setIsEditProfileOpen(false)}
                 />
+            </BottomSheet>
+            <BottomSheet
+                open={isEditHouseholdOpen}
+                onClose={() => setIsEditHouseholdOpen(false)}
+                title='Edit household'
+            >
+                {household &&
+                    <HouseholdForm household={household} onSaved={() => setIsEditHouseholdOpen(false)}/>}
             </BottomSheet>
             <footer className='outer-container settings-footer'>
                 <p>ChoreQuest v{__APP_VERSION__} · <Link to='/privacy'>Privacy</Link></p>
