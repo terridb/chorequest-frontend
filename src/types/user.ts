@@ -12,5 +12,4 @@ export interface User extends SimpleUser {
 export interface UserInput {
     firstName: string;
     lastName: string;
-    avatar?: File;
 }
