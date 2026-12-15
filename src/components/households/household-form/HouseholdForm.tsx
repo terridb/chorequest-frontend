@@ -1,13 +1,12 @@
 import {Controller, useForm, useWatch} from "react-hook-form";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
 import Form from "../../ui/form/Form.tsx";
 import LabeledGroup from "../../ui/labeled-group/LabeledGroup.tsx";
 import SegmentedControl from "../../ui/segmented-control/SegmentedControl.tsx";
-import {apiClient} from "../../../api/client.ts";
 import type {Household, HouseholdInput} from "../../../types/household.ts";
 import type {HouseholdType} from "../../../types/enums.ts";
-
-type NewHouseholdInput = Omit<HouseholdInput, 'photo'>;
+import {useCreateHousehold} from "../../../hooks/households/useCreateHousehold.ts";
+import {useUpdateHousehold} from "../../../hooks/households/useUpdateHousehold.ts";
+import {getErrorMessage} from "../../../utils/error.ts";
 
 const TYPE_OPTIONS = [
     {value: 'FAMILY', label: 'Family', hint: 'Parents, kids, the whole crew.'},
@@ -15,12 +14,19 @@ const TYPE_OPTIONS = [
     {value: 'SHARED', label: 'Shared', hint: 'Roommates splitting the place.'},
 ] as const satisfies readonly { value: HouseholdType, label: string, hint: string }[];
 
-function NewHouseholdForm({onCreated}: { onCreated: () => void }) {
-    const queryClient = useQueryClient();
+function toHouseholdInput(household: Household): HouseholdInput {
+    return {
+        name: household.name,
+        type: household.type,
+        city: household.city ?? '',
+        zipcode: household.zipcode ?? '',
+    };
+}
 
-    const {register, control, handleSubmit, formState: {errors, isValid}} = useForm<NewHouseholdInput>({
+function HouseholdForm({household, onSaved}: { household?: Household, onSaved: () => void }) {
+    const {register, control, handleSubmit, formState: {errors, isValid, isDirty}} = useForm<HouseholdInput>({
         mode: 'onTouched',
-        defaultValues: {
+        defaultValues: household ? toHouseholdInput(household) : {
             name: '',
             type: 'FAMILY',
             city: '',
@@ -30,30 +36,37 @@ function NewHouseholdForm({onCreated}: { onCreated: () => void }) {
 
     const type = useWatch({control, name: 'type'});
 
-    const createHousehold = useMutation({
-        mutationFn: (input: NewHouseholdInput) =>
-            apiClient.post<Household>('/api/households', input).then(res => res.data),
-        onSuccess: () => queryClient.invalidateQueries({queryKey: ["me"]}),
-    });
+    const createHousehold = useCreateHousehold();
+    const updateHousehold = useUpdateHousehold(household?.id ?? '');
+    const saveHousehold = household ? updateHousehold : createHousehold;
 
-    const onSubmit = (data: NewHouseholdInput) => {
-        createHousehold.mutate({
-            name: data.name.trim(),
-            type: data.type,
-            city: data.city?.trim() || undefined,
-            zipcode: data.zipcode?.trim() || undefined,
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }, {
-            onSuccess: () => onCreated(),
-        });
+    const onSubmit = (data: HouseholdInput) => {
+        if (household) {
+            updateHousehold.mutate({
+                name: data.name.trim(),
+                type: data.type,
+                city: data.city?.trim() ?? '',
+                zipcode: data.zipcode?.trim() ?? '',
+            }, {onSuccess: () => onSaved()});
+        } else {
+            createHousehold.mutate({
+                name: data.name.trim(),
+                type: data.type,
+                city: data.city?.trim() || undefined,
+                zipcode: data.zipcode?.trim() || undefined,
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            }, {onSuccess: () => onSaved()});
+        }
     }
 
     return (
         <Form
             onSubmit={handleSubmit(onSubmit)}
-            submitLabel='Create household'
-            submitDisabled={!isValid || createHousehold.isPending}
-            error={createHousehold.isError ? 'Something went wrong creating your household. Please try again' : undefined}
+            submitLabel={household ? 'Save changes' : 'Create household'}
+            submitDisabled={!isValid || (household && !isDirty) || saveHousehold.isPending}
+            error={saveHousehold.isError
+                ? getErrorMessage(saveHousehold.error, `Something went wrong ${household ? 'saving' : 'creating'} your household. Please try again.`)
+                : undefined}
         >
             <label className='form-label'>
                 Household name
@@ -108,4 +121,4 @@ function NewHouseholdForm({onCreated}: { onCreated: () => void }) {
     );
 }
 
-export default NewHouseholdForm;
+export default HouseholdForm;
