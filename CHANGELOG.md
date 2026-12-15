@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/terridb/chorequest-frontend/compare/v0.9.0...v0.10.0) (2026-12-15)
+
+
+### Features
+
+* added household editing for admins ([034393c](https://github.com/terridb/chorequest-frontend/commit/034393c643dbede318f4cddff46860f8a9fa14ed))
+
+
+### Bug Fixes
+
+* **deps:** bump the production group with 3 updates ([#56](https://github.com/terridb/chorequest-frontend/issues/56)) ([d72ff70](https://github.com/terridb/chorequest-frontend/commit/d72ff70befb64c5b548b4d807072d9209eb5e2bb))
+
 ## [0.9.0](https://github.com/terridb/chorequest-frontend/compare/v0.8.2...v0.9.0) (2026-12-12)
 
 
